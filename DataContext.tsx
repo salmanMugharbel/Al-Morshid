@@ -296,6 +296,16 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const fetchAllData = async () => {
             setLoading(true);
             setError(null);
+
+            if (!supabase) {
+                setDestinations(DESTINATIONS);
+                setPackages(seedPackagesFromTranslations());
+                setGalleries(PLACE_GALLERIES);
+                setSettings(defaultSettings);
+                setLoading(false);
+                return;
+            }
+
             try {
                 // 1. Fetch Destinations
                 let { data: destData, error: destError } = await supabase.from('destinations').select('*').order('created_at', { ascending: false });
@@ -435,12 +445,16 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, []);
 
     const updateDestination = async (id: string, updates: Partial<Destination>) => {
+        if (!supabase) return;
+
         setDestinations(prev => prev.map(d => d.id === id ? { ...d, ...updates } : d));
         const { error } = await supabase.from('destinations').update(updates).eq('id', id);
         if (error) { console.error("Error updating destination DB:", error); setError(error.message); }
     };
 
     const addDestination = async (destination: Destination) => {
+        if (!supabase) return;
+
         setDestinations(prev => [destination, ...prev]);
         setGalleries(prev => ({ ...prev, [destination.id]: [destination.img] }));
 
@@ -452,6 +466,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const deleteDestination = async (id: string) => {
+        if (!supabase) return;
+
         setDestinations(prev => prev.filter(d => d.id !== id));
         setGalleries(prev => {
             const newG = { ...prev };
@@ -464,6 +480,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const updateGallery = async (id: string, images: string[]) => {
+        if (!supabase) return;
+
         setGalleries(prev => ({ ...prev, [id]: images }));
         try {
             await supabase.from('galleries').delete().eq('destination_id', id);
@@ -479,6 +497,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const updatePackage = async (id: string, updates: Partial<Package>) => {
+        if (!supabase) return;
+
         setPackages(prev => {
             const newPackages = prev.map(p => p.id === id ? { ...p, ...updates } : p);
             if (updates.price) {
@@ -506,6 +526,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const updatePrice = async (key: keyof PackagePrices, value: number) => {
+        if (!supabase) return;
+
         setPrices(prev => ({ ...prev, [key]: value }));
         const pkgKeyMap: Record<keyof PackagePrices, string> = {
             'couples_std': 'coup_std', 'couples_prem': 'coup_prem',
@@ -522,9 +544,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const addPackage = async (pkg: Package) => {
+        if (!supabase) return;
+
         setPackages(prev => [pkg, ...prev]);
 
-        // Map to DB structure if needed (checking for underscore diffs)
         const dbPkg = {
             id: pkg.id,
             type: pkg.type,
@@ -545,18 +568,21 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const deletePackage = async (id: string) => {
+        if (!supabase) return;
+
         setPackages(prev => prev.filter(p => p.id !== id));
         const { error } = await supabase.from('packages').delete().eq('id', id);
         if (error) { console.error("Error deleting package DB:", error); setError(error.message); }
     };
 
     const updateSettings = async (updates: Partial<AppSettings>) => {
+        if (!supabase) return;
+
         setSettings(prev => ({ ...prev, ...updates }));
 
         const dbUpdates: any = {};
         if (updates.whatsappNumber) dbUpdates.whatsapp_number = updates.whatsappNumber;
 
-        // First, get the ID of the row we want to update (the first one)
         const { data: existing } = await supabase.from('app_settings').select('id').limit(1).single();
 
         let error;

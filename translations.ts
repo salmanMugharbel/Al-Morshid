@@ -1,5 +1,5 @@
 
-export const translations = {
+export const translations: Record<string, any> = {
     en: {
         nav: {
             home: "Home",
@@ -378,6 +378,9 @@ export const translations = {
             book_now: "Book Now",
             cancellation: "Free cancellation up to 48 hours before.",
             includes_title: "Package Includes",
+            inquiry_title: "How would you like to proceed?",
+            inquiry_desc: "You can proceed to payment directly or contact us to discuss the cost.",
+            find_cost: "Inquire via WhatsApp",
             includes: {
                 sim: "Local SIM",
                 sim_desc: "Internet included",
@@ -786,6 +789,9 @@ export const translations = {
             book_now: "Забронировать",
             cancellation: "Бесплатная отмена за 48 часов.",
             includes_title: "Включено в пакет",
+            inquiry_title: "Как вы хотите продолжить?",
+            inquiry_desc: "Вы можете сразу перейти к оплате или связаться с нами, чтобы обсудить стоимость.",
+            find_cost: "Узнать стоимость через WhatsApp",
             includes: {
                 sim: "Местная SIM",
                 sim_desc: "Интернет включен",
@@ -1196,6 +1202,9 @@ export const translations = {
             book_now: "احجز الآن",
             cancellation: "إلغاء مجاني قبل 48 ساعة.",
             includes_title: "الباقة تشمل",
+            inquiry_title: "كيف ترغب في المتابعة؟",
+            inquiry_desc: "يمكنك المتابعة إلى الدفع مباشرة أو التواصل معنا لمناقشة السعر.",
+            find_cost: "استفسر عبر واتساب",
             includes: {
                 sim: "شريحة محلية",
                 sim_desc: "إنترنت مشمول",
@@ -1509,6 +1518,9 @@ export const translations = {
             book_now: "Брондау",
             cancellation: "48 сағат бұрын тегін бас тарту.",
             includes_title: "Пакетке кіреді",
+            inquiry_title: "Жалғастыруды қалайсыз?",
+            inquiry_desc: "Сіз төлемді дереу жасай аласыз немесе құнын талқылау үшін бізбен байланыса аласыз.",
+            find_cost: "WhatsApp арқылы сұрау",
             includes: {
                 sim: "Жергілікті SIM",
                 sim_desc: "Интернет қосылған",

@@ -8,6 +8,9 @@ interface PackageCardProps {
     priceLabel: string;
     duration: string;
     tier: 'standard' | 'premium';
+    badge?: string;
+    rating?: number;
+    reviews?: number;
     onSelect: (id: string) => void;
 }
 
@@ -19,78 +22,64 @@ const PackageCard: React.FC<PackageCardProps> = ({
     priceLabel,
     duration,
     tier,
+    badge,
+    rating = 4.7,
+    reviews = 2371,
     onSelect
 }) => {
     return (
-        <div className="bg-[#1B1464]/80 backdrop-blur-md border border-white/10 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl hover:border-gold-400/50 transition-all duration-300 flex flex-col h-full group">
-            {/* Image Section */}
-            <div className="relative h-56 overflow-hidden">
+        <article className="group overflow-hidden rounded-[26px] border border-[#dfe6ee] bg-white shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(15,23,42,0.10)]">
+            <div className="relative h-[280px] overflow-hidden">
                 <img
                     src={image}
                     alt={title}
-                    className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1B1464] to-transparent opacity-60"></div>
-                <button className="absolute top-3 right-3 text-white/80 hover:text-red-500 transition-colors bg-black/20 p-2 rounded-full backdrop-blur-sm">
-                    <span className="iconify text-xl" data-icon="solar:heart-bold"></span>
-                </button>
-                {tier === 'premium' && (
-                    <div className="absolute top-3 left-3 bg-gold-400 text-[#1B1464] text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 shadow-lg">
-                        <span className="iconify" data-icon="solar:crown-star-bold"></span>
-                        PREMIUM
+
+                {badge && (
+                    <div className="absolute left-4 top-4 rounded-full bg-[#0A3E7A] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-lg">
+                        {badge}
                     </div>
                 )}
+
+                <button
+                    type="button"
+                    className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/75 text-[#0f172a] shadow-lg backdrop-blur-md transition-colors hover:text-[#ef4444]"
+                    aria-label="Save package"
+                >
+                    <span className="iconify text-xl" data-icon="solar:heart-bold"></span>
+                </button>
             </div>
 
-            {/* Content Section */}
-            <div className="p-5 flex flex-col flex-1 relative">
-                <h3 className="text-white font-bold text-xl leading-tight mb-3 line-clamp-2 min-h-[3.5rem]">
-                    {title}
-                </h3>
-
-                {/* Reviews Placeholder */}
-                <div className="flex items-center gap-2 mb-4">
-                    <div className="flex text-gold-400 text-sm">
-                        <span className="iconify" data-icon="solar:star-bold"></span>
-                        <span className="iconify" data-icon="solar:star-bold"></span>
-                        <span className="iconify" data-icon="solar:star-bold"></span>
-                        <span className="iconify" data-icon="solar:star-bold"></span>
-                        <span className="iconify" data-icon="solar:star-bold"></span>
-                    </div>
-                    <span className="text-gray-400 text-xs">(0 reviews)</span>
+            <div className="p-5">
+                <div className="mb-4 min-h-[96px]">
+                    <h3 className="text-[18px] font-bold leading-[1.3] text-[#1f2a44]">
+                        {title}
+                    </h3>
                 </div>
 
-                <div className="mt-auto border-t border-white/10 pt-4">
-                    <div className="flex items-center justify-between text-gray-300 text-sm mb-3">
-                        <div className="flex items-center gap-2 bg-white/5 px-3 py-1 rounded-lg">
-                            <span className="iconify text-gold-400" data-icon="solar:clock-circle-bold"></span>
-                            <span>{duration}</span>
-                        </div>
+                <div className="mb-5 flex items-center gap-2 text-sm text-[#475569]">
+                    <span className="text-[#f59e0b]">★</span>
+                    <span className="font-semibold text-[#1f2937]">{rating.toFixed(1)}</span>
+                    <span>({reviews.toLocaleString()})</span>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 border-t border-[#edf2f7] pt-4">
+                    <div className="flex items-baseline gap-2 text-[15px] text-[#475569]">
+                        <span className="font-semibold text-[#0f172a]">{tier === 'premium' ? 'From' : 'From'}</span>
+                        <span className="text-[18px] font-bold text-[#0f172a]">${price}</span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="flex flex-col">
-                            <span className="text-[10px] uppercase tracking-wider text-gray-400">Starting from</span>
-                            <div className="flex items-baseline gap-1">
-                                <span className="text-xl font-bold text-gold-400">${price}</span>
-                                <span className="text-xs text-gray-400">{priceLabel}</span>
-                            </div>
-                        </div>
-                        <button
-                            onClick={() => onSelect(id)}
-                            className={`
-                                px-6 py-2.5 rounded-xl font-bold text-sm transition-all duration-300 shadow-lg
-                                ${tier === 'premium'
-                                    ? 'bg-gold-400 text-[#1B1464] hover:bg-white hover:scale-105'
-                                    : 'bg-white/10 text-white hover:bg-gold-400 hover:text-[#1B1464]'}
-                            `}
-                        >
-                            Select
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        onClick={() => onSelect(id)}
+                        className="rounded-full bg-[#f4f8ff] px-3 py-2 text-sm font-semibold text-[#0f172a] transition-all hover:bg-[#1d4ed8] hover:text-white"
+                    >
+                        {priceLabel}
+                    </button>
                 </div>
             </div>
-        </div>
+        </article>
     );
 };
 

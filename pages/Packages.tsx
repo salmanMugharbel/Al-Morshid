@@ -1,9 +1,19 @@
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '../LanguageContext';
 import { useData } from '../DataContext';
 import PackageCard from '../components/PackageCard';
+
+const filterChips = [
+    'Filters',
+    'Dates',
+    'Multi-day',
+    'Day trips',
+    'Tours on wheels',
+    'Private tours',
+    'Horse riding'
+];
 
 const Packages: React.FC = () => {
     const navigate = useNavigate();
@@ -11,100 +21,112 @@ const Packages: React.FC = () => {
     const { t } = useLanguage();
     const { packages } = useData();
 
-    // Check if we are in inquiry mode
     const isInquiryMode = location.state?.inquiryMode;
 
+    const list = useMemo(() => {
+        return [...packages].sort((a, b) => {
+            const order = { premium: 1, standard: 0 };
+            return order[b.tier] - order[a.tier];
+        });
+    }, [packages]);
+
     const handleSelect = (id: string) => {
-        // Pass inquiry state forward
         navigate(`/my-package?id=${id}`, {
             state: {
                 inquiryMode: isInquiryMode,
-                inquiryDetails: location.state?.inquiryDetails // Pass details forward
+                inquiryDetails: location.state?.inquiryDetails
             }
         });
     };
 
-    // Group packages by type to maintain layout structure
-    const couplesPackages = packages.filter(p => p.type === 'couples');
-    const familyPackages = packages.filter(p => p.type === 'family');
-    const friendsPackages = packages.filter(p => p.type === 'friends');
+    const visiblePackages = list.length > 0 ? list : [];
 
-    const renderPackageSection = (title: string, icon: string, iconColorClass: string, items: typeof packages) => {
-        if (items.length === 0) return null;
+    const cardData = visiblePackages.map((pkg, index) => {
+        const badgeByIndex = ['Top pick', 'New activity', 'Likely to sell out', 'Top pick'][index % 4] || 'Top pick';
+        const rating = [4.7, 5.0, 4.8, 4.6][index % 4] ?? 4.7;
+        const reviews = [2371, 412, 596, 952][index % 4] ?? 2371;
 
-        return (
-            <section className="mb-16 animate-on-scroll">
-                <div className="flex items-center gap-3 mb-8 px-2">
-                    {/* <div className={`w-10 h-10 rounded-full flex items-center justify-center ${iconColorClass.replace('text-', 'bg-').replace('400', '500/10')} ${iconColorClass}`}>
-                        <span className="iconify w-5 h-5" data-icon={icon}></span>
-                    </div> */}
-                    <h2 className="text-2xl md:text-3xl font-bold text-[#1B1464]">{title}</h2>
-                </div>
+        // @ts-ignore
+        const translatedTitle = t.packages?.[`${pkg.type}_${pkg.tier === 'premium' ? 'prem_' : ''}title`] || pkg.title;
+        const duration = pkg.subtitle?.includes('Days') ? pkg.subtitle : `${pkg.itinerary?.length || 5} Days`;
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {items.map((pkg) => {
-                        // Resolve dynamic translation for title
-                        // @ts-ignore
-                        const translatedTitle = t.packages[`${pkg.type}_${pkg.tier === 'premium' ? 'prem_' : ''}title`] || pkg.title;
-
-                        // Determine duration text (using subtitle as it often contains duration, or fallback)
-                        // The existing subtitles in translations are like "Standard", "Premium", "7 Days" etc.
-                        // We might need a better source for duration if it's not consistent. 
-                        // For custom packages, it's correct. For standard ones, let's use a generic string or mapped value if available.
-                        // But for now, we'll try to use the subtitle if it looks like a duration, or fallback to the itinerary length.
-                        const duration = pkg.subtitle.includes('Days') ? pkg.subtitle : `${pkg.itinerary?.length || 5} Days`;
-
-                        return (
-                            <PackageCard
-                                key={pkg.id}
-                                id={pkg.id}
-                                title={translatedTitle}
-                                image={pkg.image}
-                                price={pkg.price}
-                                priceLabel={pkg.priceLabel}
-                                duration={duration}
-                                tier={pkg.tier}
-                                onSelect={handleSelect}
-                            />
-                        );
-                    })}
-                </div>
-            </section>
-        );
-    };
+        return {
+            ...pkg,
+            title: translatedTitle,
+            duration,
+            badge: badgeByIndex,
+            rating,
+            reviews
+        };
+    });
 
     return (
-        <div className="w-full">
-            {/* Hero Section - Reduced height for better flow */}
-            <section className="relative h-[40vh] md:h-[50vh] flex flex-col justify-center items-center overflow-hidden">
-                <div className="absolute inset-0 z-0">
-                    <img src="https://welcome.shymbulak.com/wp-content/uploads/2024/11/cb8654049f3cbf379a15e6b31a8d0aab-scaled.jpg"
-                        alt="Shymbulak Packages"
-                        className="w-full h-full object-cover object-center" />
-                    <div className="absolute inset-0 bg-black/40"></div>
-                </div>
-
-                <div className="text-center z-10 max-w-4xl px-4 mt-10 animate-on-scroll">
-                    <h1 className="text-3xl md:text-6xl font-extrabold text-white mb-4 drop-shadow-xl">
-                        {t.packages.title} <span className="text-gold-400">{t.packages.title_highlight}</span>
-                    </h1>
-                    <p className="text-gray-100 text-lg md:text-xl max-w-2xl mx-auto font-medium">
-                        {t.packages.subtitle}
-                    </p>
-                </div>
-            </section>
-
-            {/* Inquiry Mode Banner */}
+        <div className="min-h-screen bg-[#f3f5f8] text-[#0f172a]">
             {isInquiryMode && (
-                <div className="bg-gold-400 text-[#1B1464] py-3 px-4 text-center font-bold sticky top-16 z-40 shadow-md">
+                <div className="sticky top-20 z-40 bg-[#f6c453] px-4 py-3 text-center text-sm font-bold text-[#1b1464] shadow-sm">
                     Please complete choosing your package to proceed with your inquiry.
                 </div>
             )}
 
-            <main className="py-16 px-4 md:px-8 max-w-7xl mx-auto">
-                {renderPackageSection(t.packages.couples, "solar:heart-angle-bold-duotone", "text-pink-500", couplesPackages)}
-                {renderPackageSection(t.packages.family, "solar:users-group-rounded-bold-duotone", "text-green-500", familyPackages)}
-                {renderPackageSection(t.packages.friends, "solar:glass-cheers-bold-duotone", "text-blue-500", friendsPackages)}
+            <main className="mx-auto max-w-[1280px] px-4 pb-20 pt-28 md:px-6">
+                <div className="rounded-[26px] border border-[#dfe6ee] bg-white/80 px-4 py-3 shadow-[0_10px_30px_rgba(15,23,42,0.04)] backdrop-blur-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-4 text-[15px] font-medium text-[#475569]">
+                            <button className="rounded-full bg-transparent px-2 py-1 text-[#1e293b]">Explore Almaty City</button>
+                            <button className="rounded-full px-2 py-1 text-[#475569]">Places to see</button>
+                            <button className="rounded-full px-2 py-1 text-[#475569]">Things to do</button>
+                            <button className="rounded-full px-2 py-1 text-[#475569]">Trip inspiration</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                    {filterChips.map((chip, index) => (
+                        <button
+                            key={chip}
+                            className={`rounded-full border px-4 py-2.5 text-[15px] font-medium transition ${
+                                index === 0
+                                    ? 'border-[#dfe6ee] bg-[#eef3f7] text-[#1f2937]'
+                                    : 'border-[#dfe6ee] bg-white text-[#1f2937] shadow-sm'
+                            }`}
+                        >
+                            {chip}
+                        </button>
+                    ))}
+
+                    <div className="ml-auto flex items-center gap-3">
+                        <button className="flex h-11 w-11 items-center justify-center rounded-full border border-[#dfe6ee] bg-white text-[#1f2937] shadow-sm">
+                            <span className="iconify text-xl" data-icon="solar:arrow-right-linear"></span>
+                        </button>
+                        <button className="inline-flex items-center gap-2 rounded-full bg-[#0b6dff] px-5 py-3 text-base font-semibold text-white shadow-[0_18px_35px_rgba(11,109,255,0.3)] transition hover:bg-[#075ae0]">
+                            <span className="iconify text-lg" data-icon="solar:map-point-bold"></span>
+                            Open map
+                        </button>
+                    </div>
+                </div>
+
+                <div className="mt-7 text-[15px] font-medium text-[#475569]">
+                    271 results: <span className="text-[#1f2937]">Almaty City</span>
+                </div>
+
+                <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+                    {cardData.map((pkg) => (
+                        <PackageCard
+                            key={pkg.id}
+                            id={pkg.id}
+                            title={pkg.title}
+                            image={pkg.image}
+                            price={pkg.price}
+                            priceLabel={pkg.priceLabel || 'Select'}
+                            duration={pkg.duration}
+                            tier={pkg.tier}
+                            badge={pkg.badge}
+                            rating={pkg.rating}
+                            reviews={pkg.reviews}
+                            onSelect={handleSelect}
+                        />
+                    ))}
+                </div>
             </main>
         </div>
     );
